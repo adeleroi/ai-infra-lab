@@ -14,37 +14,54 @@ This is a learning and experimentation platform, not a production inference serv
 
 ## 2. Learning Objectives
 
-| Domain                             | Topics                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------ |
-| Systems fundamentals               | Linux, processes, memory, storage, virtualization, namespaces, cgroups               |
-| Networking and distributed systems | TCP/IP, routing, load balancing, deadlines, retries, backpressure, failure detection |
-| Infrastructure and orchestration   | Scheduling, service discovery, Kubernetes, autoscaling, observability                |
-| AI inference systems               | Transformer execution, prefill, decode, batching, KV caching, quantization           |
-| GPU computing                      | GPU architecture, CUDA, memory hierarchy, kernels, performance optimization          |
+| Domain | Topics |
+|---|---|
+| Operating systems | Linux processes, scheduling, virtualization, namespaces, cgroups, resource isolation |
+| Memory management | Virtual address spaces, page tables, address translation, MMU, TLB, demand paging, memory reclaim, file-backed memory |
+| Storage and I/O | Filesystems, VFS, file descriptors, page cache, memory-mapped files, buffered I/O, asynchronous I/O |
+| Networking | TCP/IP, sockets, connection management, routing, buffering, network performance |
+| Distributed systems | Load balancing, deadlines, retries, backpressure, coordination, failure detection |
+| Infrastructure and orchestration | Scheduling, service discovery, Kubernetes, autoscaling, observability |
+| Systems performance | System call tracing, profiling, resource accounting, benchmarking, hardware performance counters |
+| AI inference systems | Transformer execution, prefill, decode, batching, KV caching, quantization |
+| GPU computing | GPU architecture, CUDA, memory hierarchy, kernels, performance optimization |
+
+These domains are interconnected rather than independent learning tracks. Foundational mechanisms are revisited as the infrastructure evolves and introduces new engineering requirements.
 
 ## 3. Current Status
 
 **Active phase:** Phase 1 — Systems Foundations
 
-**Next milestone:** Milestone 2 — Resource Isolation & Containers
+**Latest completed milestone:** Milestone 002 — Resource Isolation & Containers
+
+**Next milestone:** Milestone 003 — Initial Gateway & Workers
 
 | Milestone | Status | Documentation |
 |---|---|---|
-| 0 — Hardware & Architecture | Completed | [Architecture decision](docs/adr/0001-initial-lab-architecture.md) |
-| 1 — Linux & Virtualization | Completed | [Milestone 1](docs/milestones/001-linux-virtualization.md) |
-| 2 — Resource Isolation & Containers | Next | — |
-| 3 — Initial Gateway & Workers | Planned | — |
+| 000 — Hardware & Architecture | Completed | [Architecture decision](docs/adr/0001-initial-lab-architecture.md) |
+| 001 — Linux & Virtualization | Completed | [Milestone 001](docs/milestones/001-linux-virtualization.md) |
+| 002 — Resource Isolation & Containers | Completed | [Milestone 002](docs/milestones/002-resource-isolation-containers.md) |
+| 003 — Initial Gateway & Workers | Next | — |
 
 ### Latest Progress
 
-- Provisioned two Ubuntu ARM64 virtual machines.
-- Explored Linux processes, CPU scheduling, memory management, swap, and logical volume management.
-- Investigated IP addressing, routing, and virtual networking.
-- Resolved VM connectivity issues by standardizing virtualization and network configurations.
-- Experimentally verified bidirectional connectivity, VM-level failure isolation, and network recovery.
-- Completed the Milestone 1 technical reflection.
+- Established a two-node Linux virtual infrastructure with independent guest kernels and verified network connectivity.
+- Investigated process scheduling, CPU contention, namespaces, and cgroups v2.
+- Experimentally verified CPU throttling, memory limit enforcement, and workload-local OOM behavior.
+- Demonstrated the distinction between failure isolation and performance isolation.
+- Constructed a minimal container environment using `chroot`, `unshare`, and systemd-managed cgroups.
+- Investigated executable loading, dynamic linking, virtual memory, demand paging, and memory accounting.
+- Explored Docker's architecture, Unix domain sockets, containerd, runc, and runtime supervision.
+- Inspected Docker containers through Linux kernel interfaces, verifying namespace isolation, resource configuration, and process relationships.
+- Investigated OverlayFS, filesystem copy-up, shared image layers, and container lifecycle management.
 
-Next: Linux namespaces, cgroups, resource isolation, and containers.
+### Next Steps
+
+Transition from foundational infrastructure experiments to implementing the initial inference gateway and simulated workers.
+
+Use these components to investigate networking, process communication, asynchronous I/O, resource consumption, and application-level failure handling.
+
+The gateway and inference workers have not yet been implemented.
 
 ## 4. Architecture
 
@@ -105,7 +122,7 @@ See [ADR 0001 — Initial Lab Architecture](docs/adr/0001-initial-lab-architectu
 November–December 2026
 
 - [x] Milestone 0 — Hardware and architecture planning
-- [ ] Milestone 1 — Linux and virtualization
+- [x] Milestone 1 — Linux and virtualization
   - [x] VM provisioning
   - [x] Linux processes, memory, and storage
   - [x] Networking fundamentals and virtual networking
@@ -170,18 +187,49 @@ The roadmap is flexible. Progression depends on practical understanding and comp
 
 ## 6. Engineering Approach
 
-Each milestone follows an iterative learning cycle:
+The project follows a first-principles, experiment-driven approach to systems engineering.
 
-1. **Understand:** Develop a working understanding of the underlying mechanisms.
-2. **Design:** Identify assumptions, constraints, alternatives, and tradeoffs.
-3. **Implement:** Build a small working solution independently.
-4. **Experiment:** Observe behavior, introduce failures, and measure outcomes.
-5. **Reflect:** Document mistakes, discoveries, limitations, and lessons learned.
-6. **Review:** Validate the technical understanding before progressing.
+The objective is not simply to learn infrastructure tools or assemble existing technologies, but to understand the mechanisms that make those technologies possible.
 
-The project follows a spiral learning approach: establish foundational knowledge, apply it in practice, and revisit individual mechanisms in greater depth when the system requires it.
+### Learning Cycle
 
-A milestone is complete only when its required experiments and technical reflection have been reviewed.
+Each milestone follows an iterative process:
+
+1. **Understand:** Develop a working mental model of the underlying mechanisms.
+2. **Predict:** Reason about expected system behavior before executing an experiment.
+3. **Design:** Identify assumptions, constraints, alternatives, and tradeoffs.
+4. **Implement:** Build a working system or component.
+5. **Instrument:** Observe the system through operating-system interfaces, tracing, profiling, and performance measurements.
+6. **Experiment:** Introduce resource contention, failures, and varying workloads.
+7. **Analyze:** Compare observed behavior with initial predictions and investigate discrepancies.
+8. **Reflect:** Document findings, misconceptions, limitations, and remaining questions.
+9. **Review:** Validate the technical understanding before progressing.
+
+### Learning Through Systems
+
+Initial isolated experiments establish foundational understanding. As the infrastructure evolves, deeper investigations should increasingly take place within the systems being built.
+
+Rather than treating operating-system internals as a separate curriculum, the project uses its own gateway, workers, and inference components as practical environments for investigating:
+
+- System calls and kernel interactions.
+- Process execution and interprocess communication.
+- Virtual memory, address translation, and page faults.
+- File-backed memory and page-cache behavior.
+- Network and storage I/O.
+- Resource contention and performance bottlenecks.
+- Failure propagation and recovery.
+
+The project follows a spiral learning approach: establish foundational knowledge, apply it in a working system, observe its limitations, and revisit the underlying mechanisms at greater depth.
+
+### Scope and Progression
+
+A milestone does not require exhaustive mastery of every mechanism encountered.
+
+Deferred investigations are documented and revisited when they become relevant to subsequent implementations.
+
+Progress is measured through demonstrated understanding, reproducible observations, and the ability to reason about system behavior rather than the number of technologies explored.
+
+A milestone is complete when its required experiments and technical reflection have been reviewed.
 
 ## 7. Documentation
 
